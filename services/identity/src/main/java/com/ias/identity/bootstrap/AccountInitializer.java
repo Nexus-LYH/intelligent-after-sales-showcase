@@ -47,7 +47,7 @@ public final class AccountInitializer {
         try (var s = c.createStatement(); var r = s.executeQuery("SELECT @@port,DATABASE(),@@datadir")) {
             r.next();
             String expectedDatabase = System.getenv().getOrDefault("IAS_INITIALIZE_DATABASE", "ias_identity_test");
-            if (r.getInt(1) != 3307 || !expectedDatabase.equals(r.getString(2)) || !"C:/ias-local/Develop/IAS-MySQL84/data/".equalsIgnoreCase(r.getString(3).replace('\\', '/')))
+            if (r.getInt(1) != 3307 || !expectedDatabase.equals(r.getString(2)) || !com.ias.trust.MysqlBoundary.matchesDataDir(r.getString(3)))
                 throw new IllegalStateException("Dedicated initialization environment required");
         }
         if (!c.getAutoCommit()) throw new IllegalStateException("Initializer owns its transaction");

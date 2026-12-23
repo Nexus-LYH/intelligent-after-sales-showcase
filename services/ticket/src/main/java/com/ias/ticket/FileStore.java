@@ -17,7 +17,7 @@ public class FileStore {
  static final long MAX=20971520;
  static final Path ROOT=privateRoot(System.getenv("IAS_TICKET_PRIVATE_ROOT"));
  static Path privateRoot(String configured){
-  if(configured==null||configured.isBlank())return Path.of("C:/ias-local/Develop/IAS-MySQL84/private-files/ticket").toAbsolutePath().normalize();
+  if(configured==null||configured.isBlank())return Path.of(System.getProperty("user.dir"),"runtime","private-files","ticket").toAbsolutePath().normalize();
   Path path=Path.of(configured);if(!path.isAbsolute())throw new IllegalStateException("Private file directory must be absolute");return path.normalize();
  }
  final Tickets t;

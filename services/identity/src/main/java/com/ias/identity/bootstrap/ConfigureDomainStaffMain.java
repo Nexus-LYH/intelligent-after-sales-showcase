@@ -17,7 +17,7 @@ public final class ConfigureDomainStaffMain {
    if(args.length!=1||!Set.of("--dry-run","--execute").contains(args[0]))throw new IllegalArgumentException();
    Path file=Path.of(System.getenv("IAS_DOMAIN_STAFF_PLAN"));if(Files.size(file)>65536)throw new IllegalArgumentException();Plan plan=Chain.JSON.readValue(Files.readString(file),Plan.class);
    try(var c=DriverManager.getConnection("jdbc:mysql://127.0.0.1:3307/ias_identity_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true",System.getenv("IAS_MIGRATION_USER"),System.getenv("IAS_MIGRATION_PASSWORD"))){
-    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!r.getString(2).equals("ias_identity_test")||!r.getString(3).replace('\\','/').equalsIgnoreCase("C:/ias-local/Develop/IAS-MySQL84/data/"))throw new IllegalStateException();}
+    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!r.getString(2).equals("ias_identity_test")||!com.ias.trust.MysqlBoundary.matchesDataDir(r.getString(3)))throw new IllegalStateException();}
     System.out.println(Chain.JSON.writeValueAsString(configure(c,plan,args[0].equals("--execute"))));
    }
   }catch(Exception ignored){System.err.println("DOMAIN_CONFIGURATION_NOT_CONFIRMED; inspect original operation using the restricted plan reference");System.exit(1);}

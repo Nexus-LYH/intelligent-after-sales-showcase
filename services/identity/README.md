@@ -4,7 +4,7 @@ Current scope: database-backed PREAUTH/AUTH, explicit capabilities, offline init
 
 ## Local environment
 
-Use the workspace's `环境工具/Enter-IdentityEnv.ps1` by dot-sourcing it in PowerShell. It supplies Java 21, Maven settings and credentials from outside Git, and verifies/starts the dedicated MySQL instance. This module only accepts explicit `local` profile and loopback; it is not a deployment or gateway bypass configuration.
+Provide Java 21, Maven, and dedicated MySQL credentials through the process environment. Optional local helpers may load a private environment script when present. Paths and credential files stay outside Git; see `.env.example`. This module only accepts explicit `local` profile and loopback; it is not a deployment or gateway bypass configuration.
 
 Run `scripts/Verify-Identity.ps1 -Tests MigrationTest` for the versioned migration. It checks the port (3307), database (`ias_identity_test`) and dedicated datadir before any writes. V1 creates six business tables, V2 retires legacy AUTH credentials once, V3 adds `identity_user_capability`; Flyway has its own schema-history table. Applied migrations are immutable. Runtime startup requires V2/V3 and never creates tables or inserts bootstrap accounts/grants.
 
@@ -49,7 +49,7 @@ Preparation, using the existing environment, from this module:
 
 1. Dot-source workspace 环境工具/Enter-IdentityEnv.ps1, and build current JAR with mvn -B -ntp -DskipTests package. Building with skipTests is not runtime acceptance.
 2. Explicitly execute .\scripts\Grant-AccountPrivileges.ps1 once. It verifies existing3307/schema/datadir, adds only password_verifier/must_change_password column updates to runtime and creates a separate restricted offline initializer operator. Private credentials stay outside Git. It has INSERT/SELECT needed for bootstrap and no UPDATE/DELETE/DDL; it is not the SQL migration/runtime account. Nothing auto-elevates on startup.
-3. Explicitly execute .\scripts\Initialize-IdentityAccounts.ps1 -GenerateSecrets. Non-secret plan: bootstrap/local-accounts.json; default random initial password map: C:\ias-local\Develop\IAS-MySQL84\secrets\identity-local-passwords.json, accessible only to current operator/SYSTEM. Script checks ACLs, never prints passwords and never overwrites an existing secret file, even with -GenerateSecrets.
+3. Explicitly execute .\scripts\Initialize-IdentityAccounts.ps1 -GenerateSecrets. Non-secret plan: bootstrap/local-accounts.json; initial password map path comes from `IAS_IDENTITY_SECRET_FILE` or `-SecretPath`, and must stay outside Git. Script checks ACLs, never prints passwords and never overwrites an existing secret file, even with -GenerateSecrets.
 4. Repeat with .\scripts\Initialize-IdentityAccounts.ps1. Same-plan rerun reports ALREADY_EXISTS, never resets passwords/status/force-change/security versions/grants. Changed/disabled existing capabilities or wrong identity cause refusal. No manual business SQL or JUnit fixture needed to create these five usable accounts. All initially enabled and must change their own password. Account names/secret references are in the non-secret plan.
 5. Start local identity with mvn spring-boot:run or java -jar .\target\identity-0.0.1-SNAPSHOT.jar from the activated shell. Coordinate3307/8081 ownership in shared records; never overlap outage tests with frontend use.
 
@@ -62,7 +62,7 @@ GET /api/identity/users and /{id} require confirmed NORMAL current capability an
 Tests: scripts/Verify-Identity.ps1 runs the full suite; -Tests 'AccountTest,BootstrapTest' selects new coverage. Test plans are fictional; actual local demo accounts are created separately by CLI and left unchanged for frontend first-login checks. Existing Chrome tests remain login/cookie-recovery coverage, not proof of the new frontend password/list/revoke journey. Shared record/third-batch evidence provide actual results and remaining frontend/independent acceptance.
 
 ### 第六批受控员工/部门/范围
-- `环境工具/Initialize-Batch6Accounts.ps1`默认只展示计划；显式`-Execute`复用AccountInitializer的TENANT-only入口EmployeeBootstrapMain创建（原BootstrapMain规则保留）`bootstrap/batch6-accounts.json`的新账号，重复不重置密码。初始秘密仅在项目外`C:/ias-local/Develop/IAS-MySQL84/secrets/batch6-initial-passwords.json`，使用passwordRef定位。该入口仅明确清单的新建档管理员获得asset能力，不自动给员工全租户工单权限。
+- `环境工具/Initialize-Batch6Accounts.ps1`默认只展示计划；显式`-Execute`复用AccountInitializer的TENANT-only入口EmployeeBootstrapMain创建（原BootstrapMain规则保留）`bootstrap/batch6-accounts.json`的新账号，重复不重置密码。初始秘密仅保存在项目外由操作者指定的受限目录，使用passwordRef定位。该入口仅明确清单的新建档管理员获得asset能力，不自动给员工全租户工单权限。
 - `环境工具/Configure-Staff.ps1 -Plan <明确JSON路径>`默认dry-run，`-Execute`才提交。仅3307/ias_identity_test迁移权限，companyId通过identity-asset可信只读核对，不写asset。服务需先按当前默认JAR启动asset。禁止把运行账号当迁移账号或放到HTTP入口。
 - 计划结构：operationId小写UUID；tenants[]含tenantCode、departments[]、employees[]。部门项code/name/enabled/mode=INITIALIZE或CHANGE/expectedVersion；员工项account/departmentCode可null/enabled/capabilities[]/companyIds[]/assignableDepartmentCodes[]/mode/expectedVersion。本批capabilities只可配置ticket.read/accept/reject/assign/engineer.read/assignment.accept/record/solution.submit/close，其他既有能力保持原值。
 - INITIALIZE仅未配置对象；已存在不覆盖，包括被撤回的scope/能力/停用/部门。改变现有配置必须新operationId＋CHANGE＋当前rowVersion（员工用identity_user.row_version；部门用identity_department.row_version），提交成功同键重放不再递增；换参拒绝。数组是明确完整目标集，空数组撤全部对应ticket授权；`departmentCode:null`撤当前部门，`enabled:false`停用选定员工。重复INITIALIZE不能恢复已撤授权。

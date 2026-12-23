@@ -20,7 +20,9 @@ try {
   return $lines
  }
  $instance=@(Query 'SELECT @@datadir')
- if($instance.Count -ne 1 -or ([string]$instance[0]).Replace('\\','/').TrimEnd('/') -ine 'C:/ias-local/Develop/IAS-MySQL84/data'){throw 'Unexpected MySQL instance'}
+ $expectedDataDir=$env:IAS_MYSQL_DATADIR
+ if([string]::IsNullOrWhiteSpace($expectedDataDir)){throw 'IAS_MYSQL_DATADIR is required'}
+ if($instance.Count -ne 1 -or ([string]$instance[0]).Replace('\\','/').TrimEnd('/') -ine $expectedDataDir.Replace('\','/').TrimEnd('/')){throw 'Unexpected MySQL instance'}
  function GrantExpression([string]$user){return "CONCAT(CHAR(39),'$user',CHAR(39),'@',CHAR(39),'127.0.0.1',CHAR(39))"}
  function Grants([string]$schema,[string]$user){
   $g=GrantExpression $user

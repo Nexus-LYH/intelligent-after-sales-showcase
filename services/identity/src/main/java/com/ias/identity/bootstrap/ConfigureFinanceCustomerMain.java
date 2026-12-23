@@ -19,7 +19,7 @@ public final class ConfigureFinanceCustomerMain {
    Path path=Path.of(System.getenv("IAS_FINANCE_CUSTOMER_PLAN"));if(Files.size(path)>65536)throw new IllegalArgumentException();
    Plan plan=parsePlan(Files.readString(path));
    try(var c=DriverManager.getConnection("jdbc:mysql://127.0.0.1:3307/ias_identity_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true",System.getenv("IAS_MIGRATION_USER"),System.getenv("IAS_MIGRATION_PASSWORD"))){
-    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!"ias_identity_test".equals(r.getString(2))||!r.getString(3).replace('\\','/').equalsIgnoreCase("C:/ias-local/Develop/IAS-MySQL84/data/"))throw new IllegalStateException();}
+    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!"ias_identity_test".equals(r.getString(2))||!com.ias.trust.MysqlBoundary.matchesDataDir(r.getString(3)))throw new IllegalStateException();}
     System.out.println(Chain.JSON.writeValueAsString(configure(c,plan,args[0].equals("--execute"))));
    }
   }catch(Exception ignored){System.err.println("CUSTOMER_FINANCE_CONFIGURATION_NOT_CONFIRMED; reconcile original operation and restricted plan; no password or role changed by this tool");System.exit(1);}

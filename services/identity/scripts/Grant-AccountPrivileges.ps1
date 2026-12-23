@@ -1,9 +1,11 @@
 ﻿$ErrorActionPreference='Stop'
-$mysql='C:\ias-local\Develop\mysql8.4\main\bin\mysql.exe'
-$config='--defaults-extra-file=C:\ias-local\Develop\IAS-MySQL84\secrets\mysql-root.cnf'
+function Require-Env([string]$Name){$value=[Environment]::GetEnvironmentVariable($Name); if([string]::IsNullOrWhiteSpace($value)){throw "$Name is required"}; return $value}
+$mysql=Require-Env 'IAS_MYSQL_CLIENT'
+$config='--defaults-extra-file='+(Require-Env 'IAS_MYSQL_OPTION_FILE')
+$expectedDataDir=((Require-Env 'IAS_MYSQL_DATADIR') -replace '\\','/').TrimEnd('/')+'/'
 $check=& $mysql $config --host=127.0.0.1 --port=3307 --database=ias_identity_test --raw --batch --skip-column-names --execute='SELECT @@port,DATABASE(),@@datadir;'
-if($LASTEXITCODE -ne 0 -or ($check -replace '\\','/').Trim() -ne "3307`tias_identity_test`tC:/ias-local/Develop/IAS-MySQL84/data/"){throw 'Refusing privileges outside dedicated instance.'}
-$file='C:\ias-local\Develop\IAS-MySQL84\secrets\mysql-credentials.json'
+if($LASTEXITCODE -ne 0 -or ($check -replace '\\','/').Trim() -ne "3307`tias_identity_test`t$expectedDataDir"){throw 'Refusing privileges outside dedicated instance.'}
+$file=Require-Env 'IAS_MYSQL_CREDENTIALS_CONFIG'
 $credentials=Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
 if(!$credentials.PSObject.Properties['initializerUser']){
     $bytes=New-Object byte[] 32

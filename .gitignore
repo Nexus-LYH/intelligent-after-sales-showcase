@@ -4,6 +4,7 @@
 *.iml
 .DS_Store
 Thumbs.db
+.codex/
 
 # Build output and dependencies
 target/
@@ -26,8 +27,13 @@ secrets/
 *.p12
 *.pfx
 .npmrc
+local-release.json
+*-credentials.json
+*passwords.json
 
-# Runtime data and backups
+# Runtime data, backups, and local verification outputs
 runtime/
 uploads/
 backups/
+*-results.json
+*-browser-results.json

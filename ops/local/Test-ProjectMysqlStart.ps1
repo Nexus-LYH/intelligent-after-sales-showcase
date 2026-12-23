@@ -3,12 +3,12 @@ $ErrorActionPreference='Stop'
 $script:listener=$false; $script:existing=$false; $script:starts=0; $script:confirms=0; $script:reject=$false
 function Assert-IasFileHash($Path,$Hash){if($Hash -ne 'valid'){throw 'Artifact hash mismatch'}}
 function Get-NetTCPConnection {if($script:listener){[pscustomobject]@{LocalPort=3307}}}
-function Get-CimInstance {if($script:existing){[pscustomobject]@{ExecutablePath='C:\ias-local\Develop\mysql8.4\main\bin\mysqld.exe';CommandLine='mysqld --defaults-file=C:\ias-local\Develop\IAS-MySQL84\my.ini'}}}
+function Get-CimInstance {if($script:existing){[pscustomobject]@{ExecutablePath='C:\example\mysql\bin\mysqld.exe';CommandLine='mysqld --defaults-file=C:\example\mysql-ias\my.ini'}}}
 function Test-Path {return $true}
 function Start-Process {$script:starts++;$script:listener=$true}
 function Start-Sleep {$script:listener=$true}
 function Confirm-IasMysqlInstance($Config){$script:confirms++;if($script:reject){throw 'Wrong database'}}
-$server=[pscustomobject]@{executable='C:\ias-local\Develop\mysql8.4\main\bin\mysqld.exe';sha256='valid';configPath='C:\ias-local\Develop\IAS-MySQL84\my.ini';configSha256='valid'}
+$server=[pscustomobject]@{executable='C:\example\mysql\bin\mysqld.exe';sha256='valid';configPath='C:\example\mysql-ias\my.ini';configSha256='valid'}
 $config=[pscustomobject]@{databasePort=3307;mysqlServer=$server}
 function Expect-Error([scriptblock]$body){$failed=$false;try{& $body}catch{$failed=$true};if(!$failed){throw 'Expected failure'}}
 $script:listener=$true; Start-IasProjectMysql $config

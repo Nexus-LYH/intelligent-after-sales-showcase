@@ -10,10 +10,8 @@ Database tests use real in-memory H2 JDBC in MySQL mode and do not use or restar
 
 Run with the existing JDK21 and project Maven settings:
 
-```powershell
-$env:JAVA_HOME = 'C:\ias-local\Develop\jdk21'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-& 'C:\ias-local\Develop\Maven\apache-maven-3.9.16-bin\apache-maven-3.9.16\bin\mvn.cmd' -gs '..\..\..\环境工具\maven-global-empty.xml' -s '..\..\..\环境工具\maven-settings.xml' -f pom.xml test
+```sh
+mvn --batch-mode --no-transfer-progress -f pom.xml test
 ```
 
 ## 14.18 catalogue runtime (2026-10-21)

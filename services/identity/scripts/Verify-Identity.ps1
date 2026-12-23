@@ -1,8 +1,10 @@
 ﻿param([string]$Tests = '*Test')
 $ErrorActionPreference = 'Stop'
 $toolsRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..\..\环境工具'))
-. (Join-Path $toolsRoot 'Enter-IdentityEnv.ps1')
-$credentials = Get-Content -LiteralPath 'C:\ias-local\Develop\IAS-MySQL84\secrets\mysql-credentials.json' -Raw | ConvertFrom-Json
+$enterIdentityEnv = Join-Path $toolsRoot 'Enter-IdentityEnv.ps1'
+if (Test-Path -LiteralPath $enterIdentityEnv) { . $enterIdentityEnv }
+if ([string]::IsNullOrWhiteSpace($env:IAS_MYSQL_CREDENTIALS_CONFIG)) { throw 'IAS_MYSQL_CREDENTIALS_CONFIG is required' }
+$credentials = Get-Content -LiteralPath $env:IAS_MYSQL_CREDENTIALS_CONFIG -Raw | ConvertFrom-Json
 $env:IAS_MIGRATION_USER = $credentials.migrationUser
 $env:IAS_MIGRATION_PASSWORD = $credentials.migrationPassword
 Remove-Variable credentials
