@@ -12,7 +12,9 @@ function Query([string]$sql){
  if($LASTEXITCODE -ne 0){throw 'Database preflight failed'};return $result
 }
 $instance=@(Query 'SELECT @@datadir')
-if($instance.Count -ne 1 -or ([string]$instance[0]).Replace('\\','/').TrimEnd('/') -ine 'C:/ias-local/Develop/IAS-MySQL84/data'){throw 'Unexpected MySQL instance'}
+$expectedDataDir=$env:IAS_MYSQL_DATADIR
+if([string]::IsNullOrWhiteSpace($expectedDataDir)){throw 'IAS_MYSQL_DATADIR is required'}
+if($instance.Count -ne 1 -or ([string]$instance[0]).Replace('\\','/').TrimEnd('/') -ine $expectedDataDir.Replace('\','/').TrimEnd('/')){throw 'Unexpected MySQL instance'}
 $owners=@('identity','asset','ticket','approval','stock','notification','finance');$targetUsers=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal);$statements=[Collections.Generic.List[string]]::new();$secrets=@{}
 foreach($item in $config.principals){
  $source=[string]$item.schema;$target=[string]$item.targetSchema;$from=[string]$item.sourceUser;$to=[string]$item.restoreUser
@@ -36,7 +38,8 @@ foreach($item in $config.principals){
  }
 }
 # CredentialOutput must be inside the existing, access-restricted project secrets directory.
-$secretRoot=[IO.Path]::GetFullPath('C:\ias-local\Develop\IAS-MySQL84\secrets').TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
+if([string]::IsNullOrWhiteSpace($env:IAS_SECRET_DIR)){throw 'IAS_SECRET_DIR is required'}
+$secretRoot=[IO.Path]::GetFullPath($env:IAS_SECRET_DIR).TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
 $destination=[IO.Path]::GetFullPath($CredentialOutput)
 if(!$destination.StartsWith($secretRoot,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetDirectoryName($destination) -ine $secretRoot.TrimEnd([IO.Path]::DirectorySeparatorChar)){throw 'Credential output must be directly in the restricted secrets directory'}
 $allowedSids=@([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18')

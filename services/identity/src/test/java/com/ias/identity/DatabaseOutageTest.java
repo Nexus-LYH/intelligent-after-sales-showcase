@@ -36,13 +36,15 @@ class DatabaseOutageTest {
         return response.headers().allValues("Set-Cookie").stream().filter(value->value.startsWith(name+"=")&&!value.contains("Max-Age=0")).map(value->value.split(";",2)[0]).findFirst().orElseThrow();
     }
     private void databaseScript(String name) throws Exception {
-        Path binaries=Path.of("C:/ias-local/Develop/mysql8.4/main/bin");
+        Path binaries=Path.of(com.ias.trust.MysqlBoundary.requiredEnv("IAS_MYSQL_BIN"));
+        String mysqlClient=Files.isRegularFile(binaries.resolve("mysql.exe"))?"mysql.exe":"mysql";
+        String mysqlServer=Files.isRegularFile(binaries.resolve("mysqld.exe"))?"mysqld.exe":"mysqld";
         if (name.startsWith("Stop")) {
             try (var guard=TestDatabase.connection()) { } // Guard port, datadir and schema before shutdown.
-            long serverPid=Long.parseLong(Files.readString(Path.of("C:/ias-local/Develop/IAS-MySQL84/mysql.pid")).strip());
+            long serverPid=Long.parseLong(Files.readString(Path.of(com.ias.trust.MysqlBoundary.requiredEnv("IAS_MYSQL_PID_FILE"))).strip());
             ProcessHandle oldServer=ProcessHandle.of(serverPid).orElseThrow();
-            Process process=new ProcessBuilder(binaries.resolve("mysql.exe").toString(),
-                "--defaults-file=C:/ias-local/Develop/IAS-MySQL84/secrets/mysql-root.cnf","--execute=SHUTDOWN;")
+            Process process=new ProcessBuilder(binaries.resolve(mysqlClient).toString(),
+                "--defaults-file="+com.ias.trust.MysqlBoundary.requiredEnv("IAS_MYSQL_OPTION_FILE"),"--execute=SHUTDOWN;")
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
             process.getOutputStream().close();
             assertTrue(process.waitFor(10,TimeUnit.SECONDS),"Dedicated shutdown command timed out");
@@ -61,7 +63,7 @@ class DatabaseOutageTest {
             try (var guard=TestDatabase.connection()) { return; }
             catch (java.sql.SQLException unavailable) { /* Start the dedicated instance below. */ }
             // Native process without a console or inherited pipes. No Windows service/global configuration changes.
-            Process server=new ProcessBuilder(binaries.resolve("mysqld.exe").toString(),"--defaults-file=C:/ias-local/Develop/IAS-MySQL84/my.ini")
+            Process server=new ProcessBuilder(binaries.resolve(mysqlServer).toString(),"--defaults-file="+com.ias.trust.MysqlBoundary.requiredEnv("IAS_MYSQL_DEFAULTS_FILE"))
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
             server.getOutputStream().close();
             // InnoDB crash recovery on the local Windows installation can take over 20 seconds.

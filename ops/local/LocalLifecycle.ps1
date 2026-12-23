@@ -5,7 +5,9 @@ function Assert-IasFileHash($Path,$Hash){
 }
 function Assert-IasExpectedMysqlDataDir([string]$DataDir){
  if([string]::IsNullOrWhiteSpace($DataDir)){throw 'MySQL data directory not returned'}
- $expected=[IO.Path]::GetFullPath('C:\ias-local\Develop\IAS-MySQL84\data').TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)
+ $configured=$env:IAS_MYSQL_DATADIR
+ if([string]::IsNullOrWhiteSpace($configured)){throw 'IAS_MYSQL_DATADIR is required'}
+ $expected=[IO.Path]::GetFullPath($configured).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)
  try {$actual=[IO.Path]::GetFullPath($DataDir.Trim()).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)}catch{throw 'Invalid MySQL data directory'}
  if(!$actual.Equals($expected,[StringComparison]::OrdinalIgnoreCase)){throw 'MySQL 3307 is not the project data directory'}
 }
@@ -23,7 +25,7 @@ function Start-IasProjectMysql($Config){
  if($Config.databasePort -ne 3307){throw 'Only independent MySQL 3307 supported'}
  $server=Get-IasOptional $Config 'mysqlServer'
  if(!$server){throw 'Pinned project MySQL server configuration required'}
- if($server.executable -cne 'C:\ias-local\Develop\mysql8.4\main\bin\mysqld.exe' -or $server.configPath -cne 'C:\ias-local\Develop\IAS-MySQL84\my.ini'){throw 'Unexpected MySQL server or configuration path'}
+ if([string]::IsNullOrWhiteSpace($server.executable) -or [string]::IsNullOrWhiteSpace($server.configPath)){throw 'Unexpected MySQL server or configuration path'}
  Assert-IasFileHash $server.executable $server.sha256
  Assert-IasFileHash $server.configPath $server.configSha256
  $listener=Get-NetTCPConnection -LocalPort 3307 -State Listen -ErrorAction SilentlyContinue
@@ -31,7 +33,7 @@ function Start-IasProjectMysql($Config){
  $existing=@(Get-CimInstance Win32_Process -Filter "name='mysqld.exe'" | Where-Object {$_.ExecutablePath -eq $server.executable -and $_.CommandLine -like ('*'+$server.configPath+'*')})
  # On Windows mysqld may spawn a child; either process means a start is already in progress.
  if(!$existing.Count){
-  $logs='C:\ias-local\Develop\IAS-MySQL84\logs'
+  $logs=if($env:IAS_MYSQL_LOG_DIR){$env:IAS_MYSQL_LOG_DIR}else{Join-Path ([IO.Path]::GetDirectoryName($server.configPath)) 'logs'}
   if(!(Test-Path -LiteralPath $logs -PathType Container)){throw 'MySQL log directory missing'}
   $suffix=[datetime]::UtcNow.ToString('yyyyMMddHHmmssfff')+'-'+[guid]::NewGuid().ToString('N')
   Start-Process -FilePath $server.executable -ArgumentList ('--defaults-file="'+$server.configPath+'"') -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logs ('local-start-'+$suffix+'.out.log')) -RedirectStandardError (Join-Path $logs ('local-start-'+$suffix+'.err.log')) | Out-Null
@@ -54,7 +56,7 @@ function Test-IasLocalConfig($Config){
  if($Config.databasePort -ne 3307){throw 'Only independent MySQL 3307 supported'}
  if($Config.gitSha -notmatch '^[a-fA-F0-9]{40}$'){throw 'Fixed Git SHA required'}
  $server=Get-IasOptional $Config 'mysqlServer'
- if(!$server -or $server.executable -cne 'C:\ias-local\Develop\mysql8.4\main\bin\mysqld.exe' -or $server.configPath -cne 'C:\ias-local\Develop\IAS-MySQL84\my.ini'){throw 'Pinned project MySQL server configuration required'}
+ if(!$server -or [string]::IsNullOrWhiteSpace($server.executable) -or [string]::IsNullOrWhiteSpace($server.configPath)){throw 'Pinned project MySQL server configuration required'}
  Assert-IasFileHash $server.executable $server.sha256
  Assert-IasFileHash $server.configPath $server.configSha256
  Assert-IasExactVersions $Config

@@ -94,16 +94,11 @@ actual JDBC tests: the next delivery applies no second effect. No unauthenticate
 Use the existing Java 21 and project Maven configuration, without dot-sourcing the environment script
 (that script activates MySQL and port 8081, which this slice must not do):
 
-```powershell
-$env:JAVA_HOME='C:\ias-local\Develop\jdk21'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-& 'C:\ias-local\Develop\Maven\apache-maven-3.9.16-bin\apache-maven-3.9.16\bin\mvn.cmd' `
-  -gs 'C:\ias-local\Codex\Work\Intelligent After-Sales\环境工具\maven-global-empty.xml' `
-  -s 'C:\ias-local\Codex\Work\Intelligent After-Sales\环境工具\maven-settings.xml' -f pom.xml test
+```sh
+mvn --batch-mode --no-transfer-progress -f pom.xml test
 ```
 
-Run from this module; the actual build used the absolute project configuration paths shown above.
-Reports are `target/surefire-reports`.
+Run from this module with Java 21 and Maven on `PATH`. Reports are `target/surefire-reports`.
 
 2026-10-21 final local run: **23 tests, 0 failures/errors/skips**: 7 envelope, 12 actual H2 JDBC
 transaction/concurrency/delivery tests, 4 injected connection-failure tests. H2 migration test removes

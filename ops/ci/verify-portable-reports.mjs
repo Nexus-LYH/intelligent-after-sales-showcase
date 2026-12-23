@@ -31,6 +31,8 @@ export const suites = [
   ['ticket', 'com.ias.ticket.FinanceLaborExecutionHttpTest'],
   ['identity', 'com.ias.identity.auth.MembershipRoleEligibilityTest'],
   ['identity', 'com.ias.identity.bootstrap.ConfigureFinanceCustomerTest'],
+  ['trust', 'com.ias.trust.MysqlBoundaryTest'],
+  ['ticket', 'com.ias.ticket.PrivateRootTest'],
 ]
 
 export function validateSuite(xml, expectedName) {

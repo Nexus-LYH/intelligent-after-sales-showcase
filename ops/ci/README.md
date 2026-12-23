@@ -5,7 +5,7 @@
 Run on a disposable clean checkout, using Java 21, Maven and Node 22.14.0:
 
 ```sh
-mvn --batch-mode --no-transfer-progress -f services/pom.xml -pl trust,identity,asset,ticket,gateway -am '-Dtest=AuthCryptoTest,CompletionTimingTest,SupplementTimingTest,ReopenWindowTest' '-Dsurefire.failIfNoSpecifiedTests=false' clean verify
+mvn --batch-mode --no-transfer-progress -f services/pom.xml -pl trust,identity,asset,ticket,gateway -am '-Dtest=AuthCryptoTest,DomainPolicyTest,FeeMoneyPolicyTest,ApprovalBoundaryTest,ApprovalSettlementTest,CompletionTimingTest,SupplementTimingTest,ReopenWindowTest,StockExecutionBoundaryTest,StockEngineerQualificationTest,StockEngineerSecurityBoundaryTest,FinanceGatewayBoundaryTest,MembershipRoleGatewayBoundaryTest,MembershipRoleServiceTest,MembershipRoleRequestBoundaryTest,MembershipRoleErrorsTest,MembershipRoleEligibilityTest,FinanceQuoteBoundaryTest,FinanceQuoteSourceAdapterTest,FinanceFreezeCoordinatorTest,FinanceQuoteReferencesTest,FeeApprovalContextTest,FinanceVouchersTest,FeeCompletionPullTest,FinanceLaborExecutionStoreTest,FinanceLaborExecutionHttpTest,ConfigureFinanceCustomerTest,MysqlBoundaryTest,PrivateRootTest' '-Dsurefire.failIfNoSpecifiedTests=false' clean verify
 node ops/ci/verify-portable-reports.mjs
 mvn --batch-mode --no-transfer-progress -f services/pom.xml -pl approval,stock,finance,notification,ai -am clean verify
 node ops/ci/verify-domain-reports.mjs

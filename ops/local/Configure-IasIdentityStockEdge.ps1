@@ -1,7 +1,8 @@
 $ErrorActionPreference='Stop'
 # Run with the local services stopped. Preserve backups and never print edge secrets.
 if (@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -in 8441,8445).Count) { throw 'Stop identity and stock before changing their chain configuration.' }
-$dir='C:\ias-local\Develop\IAS-MySQL84\secrets\chain'
+$dir=$env:IAS_CHAIN_DIRECTORY
+if([string]::IsNullOrWhiteSpace($dir)){throw 'IAS_CHAIN_DIRECTORY is required'}
 $identity=Join-Path $dir 'identity.json';$stock=Join-Path $dir 'stock.json';$finance=Join-Path $dir 'finance.json'
 foreach($p in @($identity,$stock,$finance)){if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw 'Chain reference missing'}}
 $a=Get-Content -Raw -LiteralPath $identity|ConvertFrom-Json;$b=Get-Content -Raw -LiteralPath $stock|ConvertFrom-Json;$f=Get-Content -Raw -LiteralPath $finance|ConvertFrom-Json

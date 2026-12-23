@@ -1,6 +1,8 @@
 param([Parameter(Mandatory=$true)][string]$ProbeJar,[Parameter(Mandatory=$true)][string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
-$java='C:\ias-local\Develop\jdk21\bin\java.exe';$keytool='C:\ias-local\Develop\jdk21\bin\keytool.exe'
+$javaHome=$env:JAVA_HOME; if(!$javaHome){throw 'JAVA_HOME is required'}
+$java=Join-Path $javaHome $(if($IsWindows -or $env:OS -eq 'Windows_NT'){'bin\java.exe'}else{'bin/java'})
+$keytool=Join-Path $javaHome $(if($IsWindows -or $env:OS -eq 'Windows_NT'){'bin\keytool.exe'}else{'bin/keytool'})
 if(!(Test-Path -LiteralPath $ProbeJar -PathType Leaf) -or (Test-Path -LiteralPath $EvidenceDirectory)){throw 'Candidate JAR and new evidence directory required'}
 if(Get-NetTCPConnection -LocalPort 8441 -State Listen -ErrorAction SilentlyContinue){throw 'Fixture port occupied'}
 New-Item -ItemType Directory -Path $EvidenceDirectory | Out-Null

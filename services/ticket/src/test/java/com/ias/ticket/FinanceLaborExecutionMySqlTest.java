@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FinanceLaborExecutionMySqlTest {
  @Test void realInnoDbSameKeyContentionAuditRollbackAndAppendOnlyRuntime()throws Exception{
   var owner=new DriverManagerDataSource(System.getenv("IAS_BEW_TEST_URL"),System.getenv("IAS_BEW_TEST_OWNER"),System.getenv("IAS_BEW_TEST_OWNER_PASSWORD"));
-  var admin=new JdbcTemplate(owner);var guard=admin.queryForMap("SELECT @@port port,@@datadir datadir,DATABASE() db");assertEquals(3307,((Number)guard.get("port")).intValue());assertEquals("C:/ias-local/Develop/IAS-MySQL84/data/",guard.get("datadir").toString().replace('\\','/'));String schema=guard.get("db").toString();assertTrue(schema.matches("qa_bew_execution_[a-z0-9_]+"));assertEquals(0,admin.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()",Long.class));
+  var admin=new JdbcTemplate(owner);var guard=admin.queryForMap("SELECT @@port port,@@datadir datadir,DATABASE() db");assertEquals(3307,((Number)guard.get("port")).intValue());assertTrue(com.ias.trust.MysqlBoundary.matchesDataDir(guard.get("datadir").toString()));String schema=guard.get("db").toString();assertTrue(schema.matches("qa_bew_execution_[a-z0-9_]+"));assertEquals(0,admin.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()",Long.class));
   String user=System.getenv("IAS_BEW_TEST_USER");assertNotNull(user);assertTrue(user.matches("[a-z0-9_]{1,32}"));
   var f=new FinanceLaborExecutionStoreTest();try{
    f.initialize(owner,false);

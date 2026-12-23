@@ -24,7 +24,7 @@ public final class StockNotificationRepairCli {
             try(var connection=DriverManager.getConnection(System.getenv("SPRING_DATASOURCE_URL"),System.getenv("SPRING_DATASOURCE_USERNAME"),System.getenv("SPRING_DATASOURCE_PASSWORD"))){
                 try(var statement=connection.createStatement();var rows=statement.executeQuery("SELECT @@port,DATABASE(),@@datadir")){
                     rows.next();
-                    if(rows.getInt(1)!=3307||!"ias_stock_test".equals(rows.getString(2))||!"C:/ias-local/Develop/IAS-MySQL84/data/".equalsIgnoreCase(rows.getString(3).replace('\\','/')))throw new IllegalStateException();
+                    if(rows.getInt(1)!=3307||!"ias_stock_test".equals(rows.getString(2))||!com.ias.trust.MysqlBoundary.matchesDataDir(rows.getString(3)))throw new IllegalStateException();
                 }
                 try(var statement=connection.prepareStatement("SELECT envelope,event_digest FROM stock_part_fee_notification_outbox WHERE tenant_id=? AND event_id=?")){
                     statement.setLong(1,tenant);statement.setString(2,eventId);

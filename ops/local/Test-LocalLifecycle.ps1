@@ -1,4 +1,5 @@
 $ErrorActionPreference='Stop'
+$env:IAS_MYSQL_DATADIR='C:/example/mysql-ias/data'
 . (Join-Path $PSScriptRoot 'LocalLifecycle.ps1')
 $checks=0
 function Expect-Blocked([scriptblock]$Body,[string]$Message=''){
@@ -64,19 +65,19 @@ try {
  [IO.File]::WriteAllText($stopFixture,'[{"role":"identity","pid":1},{"role":"asset","pid":1}]')
  Expect-Blocked { Stop-IasLocal $stopConfig } 'Duplicate service role or PID'
 } finally { Remove-Item -LiteralPath $stopFixture -ErrorAction SilentlyContinue }
-Assert-IasExpectedMysqlDataDir 'C:/ias-local/Develop/IAS-MySQL84/data/'
-Expect-Blocked { Assert-IasExpectedMysqlDataDir 'C:/ias-local/Develop/other-data/' } 'not the project data directory'
+Assert-IasExpectedMysqlDataDir 'C:/example/mysql-ias/data/'
+Expect-Blocked { Assert-IasExpectedMysqlDataDir 'C:/example/other-data/' } 'not the project data directory'
 Expect-Blocked { Assert-IasExpectedMysqlDataDir '' } 'not returned'
 $mysqlFixture=Join-Path ([IO.Path]::GetTempPath()) ('ias-mysql-probe-'+[guid]::NewGuid().ToString('N')+'.ps1')
 try {
- [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/ias-local/Develop/IAS-MySQL84/data/"')
+ [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/example/mysql-ias/data/"')
  $mysqlHash=(Get-FileHash -LiteralPath $mysqlFixture -Algorithm SHA256).Hash
  $mysqlConfig=[pscustomobject]@{databasePort=3307;mysqlOptionFile=$PSCommandPath;mysqlExecutable=$mysqlFixture;tools=@([pscustomobject]@{name='mysql';executable=$mysqlFixture;sha256=$mysqlHash})}
  Confirm-IasMysqlInstance $mysqlConfig
- [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/ias-local/Develop/other-data/"')
+ [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/example/other-data/"')
  $mysqlConfig.tools[0].sha256=(Get-FileHash -LiteralPath $mysqlFixture -Algorithm SHA256).Hash
  Expect-Blocked { Confirm-IasMysqlInstance $mysqlConfig } 'not the project data directory'
- [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/ias-local/Develop/IAS-MySQL84/data/"; Write-Output "unexpected"')
+ [IO.File]::WriteAllText($mysqlFixture, '$global:LASTEXITCODE=0; Write-Output "C:/example/mysql-ias/data/"; Write-Output "unexpected"')
  $mysqlConfig.tools[0].sha256=(Get-FileHash -LiteralPath $mysqlFixture -Algorithm SHA256).Hash
  Expect-Blocked { Confirm-IasMysqlInstance $mysqlConfig } 'Unable to verify'
  $mysqlConfig.mysqlExecutable='different-client'

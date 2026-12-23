@@ -8,7 +8,7 @@ import java.util.*;
 public final class GrantAssetMain {
  public static void main(String[]args){
   try(var c=DriverManager.getConnection("jdbc:mysql://127.0.0.1:3307/ias_identity_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true",System.getenv("IAS_MIGRATION_USER"),System.getenv("IAS_MIGRATION_PASSWORD"))){
-   try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!"ias_identity_test".equals(r.getString(2))||!"C:/ias-local/Develop/IAS-MySQL84/data/".equalsIgnoreCase(r.getString(3).replace('\\','/')))throw new IllegalStateException();}
+   try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!"ias_identity_test".equals(r.getString(2))||!com.ias.trust.MysqlBoundary.matchesDataDir(r.getString(3)))throw new IllegalStateException();}
    var plan=JsonMapper.builder().build().readValue(Files.readString(Path.of(System.getenv("IAS_BOOTSTRAP_PLAN"))),AccountInitializer.Plan.class);
    c.setAutoCommit(false);int changed=0;
    try{

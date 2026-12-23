@@ -6,7 +6,7 @@ Java21/Boot4.0.8/MVC/MyBatis依赖线，独立TLS8443。仅ias_ticket_test@3307�
 
 创建先登记稳定操作/候选工单/绑定及不可变摘要，短执行租约/CAS推进。asset reserve裁决设备归属版本和准入，本地工单/原始报修/文件引用/COMMITTED/审计同事务，再确认绑定；未确认202 COMMITTED，GET纯查询，原UUID显式resume。已COMMITTED只确认；闲置未提交先ABORT栅栏后凭事实release，保留ticket幂等终态及asset释放墓碑，不依赖浏览器存活，不按超时直接释放。公网转移关闭，测试只调用受控已批准领域入口。
 
-私有二进制固定C:/ias-local/Develop/IAS-MySQL84/private-files/ticket，ACL仅当前操作用户/SYSTEM。数据库不保存客户端路径；文件名仅展示。上传元数据4个文本part在前/file最后，真实JPEG/PNG/PDF校验（ImageIO/PDFBox3.0.6，不是杀毒/CDR）；图片最多1600万像素、PDF不接受加密或超过1000页，以限定解析资源。文件20MiB上限、有界32KiB流与随机存储ID/执行代际；READY前当前权限重新核验、二进制force/原子改名＋元数据事务，失败不伪READY。普通JSON限制不扩大。应用授权最长300秒，Cookie/attempt/file绑定；每次新GET/HEAD/Range都重新在线及对象鉴权。上传前/完成前为10秒控制阶段，文件传输为120秒，网关关闭看门狗避免输入流无限阻塞。新请求撤权立即拒绝，已传内容不承诺追回。
+私有二进制目录由 `IAS_TICKET_PRIVATE_ROOT` 指定；未设置时使用仓库内已忽略的 `runtime/private-files/ticket`。目录应仅对当前操作用户开放。数据库不保存客户端路径；文件名仅展示。上传元数据4个文本part在前/file最后，真实JPEG/PNG/PDF校验（ImageIO/PDFBox3.0.6，不是杀毒/CDR）；图片最多1600万像素、PDF不接受加密或超过1000页，以限定解析资源。文件20MiB上限、有界32KiB流与随机存储ID/执行代际；READY前当前权限重新核验、二进制force/原子改名＋元数据事务，失败不伪READY。普通JSON限制不扩大。应用授权最长300秒，Cookie/attempt/file绑定；每次新GET/HEAD/Range都重新在线及对象鉴权。上传前/完成前为10秒控制阶段，文件传输为120秒，网关关闭看门狗避免输入流无限阻塞。新请求撤权立即拒绝，已传内容不承诺追回。
 
 离线维护：从工作根目录运行环境工具/Maintain-Ticket.ps1，默认dry-run。-Ids UUID数组限定新操作/文件，-Execute才执行；没有明确ID禁止执行。-TestNow仅配合明确ID用于受控24小时边界，不作生产时钟。系统不借用户秘密创建新工单，只确认COMMITTED/释放ABORTED；文件按READY/失败最后更新时间至少24小时、当前执行租约、未知操作及引用锁复查。引用历史不能删，未决先对账，DELETING可重试。未知孤儿磁盘只报告安全ID，不猜测后删除。维护不自动启动、不提供HTTP后门。
 
@@ -19,7 +19,7 @@ PDFBox文件读取/磁盘缓存用法依据[官方3.0迁移文档](https://pdfbo
 同版线协议在项目根开发者设计/登录与会话最小契约草案.md第17节；解决方案/客户唯一决定/客服关闭为不可变历史，当前方案通过ticket行指针及同一事务版本互斥。解决后当前assignment工程师仍本人只读，记录/再解决仅IN_PROGRESS；仅原报修人当前有效成员能决定。新增显式ticket.solution.submit和ticket.close，不依角色名自动授予。
 - 环境工具/Migrate-Workflow.ps1：既有3307守卫，identity V8能力白名单及ticket V3收尾历史/当前指针，运行账号仅新增current_solution_id列UPDATE和三历史表INSERT（原SELECT沿库授权），不授历史UPDATE/DELETE。
 - 当前四服务沿环境工具/Start-LocalChainService.ps1 -Service identity|asset|ticket|gateway运行默认target JAR，不加历史切片参数。asset须在线才能用环境工具/Configure-Staff.ps1 -Plan <明确计划> 默认dry-run；-Execute提交；同UUID同计划回放，CHANGE使用实际当前版本，不重置密码。已准备bootstrap/batch7-staff-capabilities.json仅为IAS6_A的service.browser/engineer.browser保留原事实各增一个能力；实际执行与版本在后端记录/第七批证据，勿自行INITIALIZE恢复授权。
-- 环境工具/Verify-Batch7Demo.mjs：使用项目外受限frontend-browser-passwords.json的三个当前browser ref，仅真实API演练普通关闭和两次退回关闭，无JUnit或手改业务库，不改密。每次POST前保存原UUID/完整非秘密参数；已有证据文件则拒绝自动再跑。结果未知必须先检查原操作并显式原键原参恢复，不删证据/换键掩盖；它是有界验证脚本，不是完整认证或恢复平台。
+- 真实账号验收脚本不随本展示仓库发布。本地联调应使用部署环境自行保管的账号引用，不得把凭据写入源码或 Git。
 - IAS_TICKET_EXTERNAL_WORKFLOWS默认DISABLED。相关流程仍无业务入口，核验只声明ORDINARY_REPAIR_ONLY/NOT_ENABLED，绝无审批/库存/费用已清零证明。非支持scope、相关引用或启用/未知配置拒绝解决/关闭。后续所有者启用前须建立真实核验与同门闩/可恢复屏障；不将未结算或泛化费用争议作为门槛。
 - CompletionTiming为显式时间输入的纯计算；同轮待确认不重叠区间累计最多扣72h，完成时间不停止计时，CONFIRM时冻结最终指标，关闭不增长。真实72h不等待，以单元时间输入和隔离历史时间夹具验证；后者不是实际72h运行证明。客服coordination筛选纯读，不投递提醒或自动关闭。
 - 后端自验、前端真实浏览器、技术审查和独立验收分层，以协作记录/阶段0/identity第七批运行证据/验证摘要.json（交付时写入）及角色记录为准，不据本文声明通过；本批不开放转派/补充/重开/评价/新处理附件。

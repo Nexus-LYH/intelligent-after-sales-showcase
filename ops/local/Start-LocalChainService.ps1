@@ -49,7 +49,8 @@ if($RestoreConfig){
  $env:IAS_RESTORE_PREFIX=$restore.prefix
  $root=[IO.Path]::GetFullPath($restore.privateRoot)
  $expectedRoot=[IO.Path]::GetFullPath((Join-Path $restore.backupDirectory ($restore.prefix+'-private-restored\private-0')))
- if(!$root.Equals($expectedRoot,[StringComparison]::OrdinalIgnoreCase) -or $root.Equals([IO.Path]::GetFullPath('C:\ias-local\Develop\IAS-MySQL84\private-files\ticket'),[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid restored private-file root'}
+ $livePrivateRoot=if($env:IAS_TICKET_PRIVATE_ROOT){[IO.Path]::GetFullPath($env:IAS_TICKET_PRIVATE_ROOT)}else{$null}
+ if(!$root.Equals($expectedRoot,[StringComparison]::OrdinalIgnoreCase) -or ($livePrivateRoot -and $root.Equals($livePrivateRoot,[StringComparison]::OrdinalIgnoreCase))){throw 'Invalid restored private-file root'}
  if($Service -ne 'gateway'){
   $restoreCredentials=Get-Content -LiteralPath $restore.credentialsPath -Raw -Encoding utf8 | ConvertFrom-Json
   $entry=$restoreCredentials.PSObject.Properties['ias_'+$Service+'_test'].Value

@@ -13,7 +13,7 @@ final class TestDatabase {
         Connection connection=DriverManager.getConnection(URL,user,password);
         try (Statement statement=connection.createStatement(); ResultSet result=statement.executeQuery("SELECT @@port,@@datadir,DATABASE()")) {
             result.next();
-            if (result.getInt(1)!=3307 || !result.getString(2).replace('\\','/').equalsIgnoreCase("C:/ias-local/Develop/IAS-MySQL84/data/") || !NAME.equals(result.getString(3))) {
+            if (result.getInt(1)!=3307 || !com.ias.trust.MysqlBoundary.matchesDataDir(result.getString(2)) || !NAME.equals(result.getString(3))) {
                 connection.close(); throw new IllegalStateException("Refusing writes outside the approved dedicated instance.");
             }
         }

@@ -34,7 +34,7 @@ jobs:
         run: >-
           mvn --batch-mode --no-transfer-progress -f services/pom.xml
           -pl trust,identity,asset,ticket,gateway -am
-          '-Dtest=AuthCryptoTest,DomainPolicyTest,FeeMoneyPolicyTest,ApprovalBoundaryTest,ApprovalSettlementTest,CompletionTimingTest,SupplementTimingTest,ReopenWindowTest,StockExecutionBoundaryTest,StockEngineerQualificationTest,StockEngineerSecurityBoundaryTest,FinanceGatewayBoundaryTest,MembershipRoleGatewayBoundaryTest,MembershipRoleServiceTest,MembershipRoleRequestBoundaryTest,MembershipRoleErrorsTest,MembershipRoleEligibilityTest,FinanceQuoteBoundaryTest,FinanceQuoteSourceAdapterTest,FinanceFreezeCoordinatorTest,FinanceQuoteReferencesTest,FeeApprovalContextTest,FinanceVouchersTest,FeeCompletionPullTest,FinanceLaborExecutionStoreTest,FinanceLaborExecutionHttpTest,ConfigureFinanceCustomerTest'
+          '-Dtest=AuthCryptoTest,DomainPolicyTest,FeeMoneyPolicyTest,ApprovalBoundaryTest,ApprovalSettlementTest,CompletionTimingTest,SupplementTimingTest,ReopenWindowTest,StockExecutionBoundaryTest,StockEngineerQualificationTest,StockEngineerSecurityBoundaryTest,FinanceGatewayBoundaryTest,MembershipRoleGatewayBoundaryTest,MembershipRoleServiceTest,MembershipRoleRequestBoundaryTest,MembershipRoleErrorsTest,MembershipRoleEligibilityTest,FinanceQuoteBoundaryTest,FinanceQuoteSourceAdapterTest,FinanceFreezeCoordinatorTest,FinanceQuoteReferencesTest,FeeApprovalContextTest,FinanceVouchersTest,FeeCompletionPullTest,FinanceLaborExecutionStoreTest,FinanceLaborExecutionHttpTest,ConfigureFinanceCustomerTest,MysqlBoundaryTest,PrivateRootTest'
           -Dsurefire.failIfNoSpecifiedTests=false clean verify
       - name: Require every selected suite to execute without skips
         run: |
@@ -69,6 +69,8 @@ jobs:
             services/identity/target/surefire-reports/TEST-com.ias.identity.auth.StockEngineerQualificationTest.xml
             services/identity/target/surefire-reports/TEST-com.ias.identity.config.StockEngineerSecurityBoundaryTest.xml
             services/gateway/target/surefire-reports/TEST-com.ias.gateway.FinanceGatewayBoundaryTest.xml
+            services/trust/target/surefire-reports/TEST-com.ias.trust.MysqlBoundaryTest.xml
+            services/ticket/target/surefire-reports/TEST-com.ias.ticket.PrivateRootTest.xml
           if-no-files-found: warn
           retention-days: 7
 

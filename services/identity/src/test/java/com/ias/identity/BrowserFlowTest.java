@@ -114,7 +114,7 @@ class BrowserFlowTest {
         assertEquals("BROWSER_FAIL: forced-failure",org.jsoup.Jsoup.parse(dom).selectFirst("#browser-result").text());
     }
     private String runBrowser(String mode) throws Exception {
-        Path browser=Path.of("C:/Program Files/Google/Chrome/Application/chrome.exe");
+        Path browser=chromeExecutable();
         assertTrue(Files.isExecutable(browser),"Real browser executable is required; this is not a simulated browser test");
         Path profile=Files.createTempDirectory("ias-browser-test-");
         Process process=new ProcessBuilder(browser.toString(),"--headless=new","--disable-gpu","--no-first-run","--no-default-browser-check","--disable-extensions",
@@ -142,6 +142,19 @@ class BrowserFlowTest {
                 files.sorted(Comparator.reverseOrder()).forEach(file-> { try { Files.deleteIfExists(file); } catch (IOException ignored) { } });
             }
         }
+    }
+    static Path chromeExecutable() {
+        String configured=System.getenv("IAS_CHROME_PATH");
+        if (configured!=null && !configured.isBlank()) return Path.of(configured);
+        for (String candidate: new String[] {
+            "/usr/bin/google-chrome","/usr/bin/chromium","/usr/bin/chromium-browser",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "C:/Program Files/Google/Chrome/Application/chrome.exe"
+        }) {
+            Path path=Path.of(candidate);
+            if (Files.isExecutable(path)) return path;
+        }
+        return Path.of("google-chrome");
     }
     static void assertCompleted(String dom,int exitCode) {
         assertEquals(0,exitCode,"Chrome must exit normally");

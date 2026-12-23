@@ -16,7 +16,7 @@ public class ApprovalBoundaryMySqlTest {
  @Test void minimumGrantsRollbackOriginalUuidAndActualCancellationRace()throws Exception{
   String url=System.getenv("IAS_TICKET_BOUNDARY_URL");
   var owner=new JdbcTemplate(new DriverManagerDataSource(url,System.getenv("IAS_TICKET_BOUNDARY_OWNER"),System.getenv("IAS_TICKET_BOUNDARY_OWNER_PASSWORD")));
-  var guard=owner.queryForMap("SELECT @@port port,@@datadir datadir,DATABASE() db");assertEquals(3307,((Number)guard.get("port")).intValue());assertEquals("C:/ias-local/Develop/IAS-MySQL84/data/",guard.get("datadir").toString().replace('\\','/'));assertTrue(guard.get("db").toString().startsWith("qa_ticket_boundary_"));
+  var guard=owner.queryForMap("SELECT @@port port,@@datadir datadir,DATABASE() db");assertEquals(3307,((Number)guard.get("port")).intValue());assertTrue(com.ias.trust.MysqlBoundary.matchesDataDir(guard.get("datadir").toString()));assertTrue(guard.get("db").toString().startsWith("qa_ticket_boundary_"));
   owner.execute("CREATE TABLE ticket_actor_lock(tenant_id BIGINT NOT NULL,user_id BIGINT NOT NULL,PRIMARY KEY(tenant_id,user_id)) ENGINE=InnoDB");
   owner.execute("CREATE TABLE ticket_record(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,tenant_id BIGINT,round_id CHAR(36),assignment_id CHAR(36),company_id BIGINT,department_id BIGINT,engineer_user_id BIGINT,status VARCHAR(40),row_version BIGINT,current_cancel_request_id CHAR(36)) ENGINE=InnoDB");
   owner.execute("CREATE TABLE ticket_round(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,ticket_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,PRIMARY KEY(id,ticket_id)) ENGINE=InnoDB");

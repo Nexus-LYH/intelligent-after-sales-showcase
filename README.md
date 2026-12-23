@@ -1,16 +1,68 @@
-# 智能售后与服务协作平台
+# Intelligent After-Sales Showcase
 
-面向设备售后服务的模拟企业项目。客户在门户查看授权设备、提交报修并确认处理结果。服务商通过员工工作台受理、派工、处理和关闭工单，并协作处理备件、库存、报价与通知。
+Public source showcase of a simulated equipment after-sales and service collaboration platform. Customers use a portal to view authorized devices, submit repair requests, and confirm outcomes. Service staff use a workspace to accept, assign, process, and close tickets, and to collaborate on parts, inventory, quotes, and notifications.
 
-## 技术栈
+This repository is intended as a portfolio piece. Database contents, account credentials, runtime artifacts, and local acceptance records stay in the deployment environment.
 
-- 前端使用 Vue 3、TypeScript、Vite、Element Plus，以及 HeroUI v3 样式与 Tailwind CSS v4。
-- 后端使用 Java 21、Spring Boot、Maven、MyBatis 和 MySQL。
-- `apps/customer` 是客户门户，`apps/staff` 是员工工作台。
-- `services` 包含网关、身份、设备、工单、审批、库存、费用和通知等模块，`ops` 包含构建检查和本地运维脚本。
+## Core modules
 
-## 本地开发
+- `apps/customer` — customer portal for devices, repair submission, ticket progress, and confirmation.
+- `apps/staff` — staff workspace for ticket queues, assignment, records, approvals, stock, finance, and notifications.
+- `services/gateway` — public HTTP entry that routes browser traffic to internal services.
+- `services/identity` — authentication, sessions, capabilities, and account administration.
+- `services/asset` — companies, membership, models, and device ownership.
+- `services/ticket` — repair tickets, private attachments, rounds, and lifecycle actions.
+- `services/approval`, `services/stock`, `services/finance`, `services/notification`, `services/ai` — domain services for fees, inventory, money movement, messages, and related workflows.
+- `services/trust` — shared TLS, chain configuration, and dedicated-instance checks.
+- `ops` — portable CI guards and optional local operations helpers.
 
-各前端目录可用 `npm ci` 安装依赖，`npm run dev` 启动开发服务，`npm run build` 执行类型检查和生产构建。员工端可运行 `npm test`。登录与业务功能需要可用的后端与 MySQL 环境。后端模块安装和运行说明见 [服务文档](services/README.md)，Windows 本地配置见 [本地运行文档](ops/local/WINDOWS-LOCAL.md)。示例中的 `C:/ias-local` 是演示路径，按本机安装位置和隔离环境调整。
+## Tech stack
 
-这是源码展示仓库。数据库、账号凭据、运行产物和本地验收记录由部署环境自行管理。
+- Frontend: Vue 3, TypeScript, Vite, Element Plus, HeroUI v3 styles, Tailwind CSS v4.
+- Backend: Java 21, Spring Boot, Maven, MyBatis, MySQL.
+- Portable checks: GitHub Actions workflow `.github/workflows/identity-build.yml`.
+
+## Screenshots
+
+Preview images belong in [`docs/images/`](docs/images/README.md). No screenshots are committed yet; add captures there and link them from this section when they are available.
+
+## Portable setup
+
+Requirements: Java 21, Maven 3.9+, Node.js 22.14.0.
+
+Copy [`.env.example`](.env.example) to a private file outside Git and fill in local paths. Do not commit credentials, private configuration, or machine-specific directories.
+
+```sh
+# Backend portable build and unit checks
+mvn --batch-mode --no-transfer-progress -f services/pom.xml \
+  -pl trust,identity,asset,ticket,gateway -am \
+  -Dtest=AuthCryptoTest,DomainPolicyTest,FeeMoneyPolicyTest,ApprovalBoundaryTest,ApprovalSettlementTest,CompletionTimingTest,SupplementTimingTest,ReopenWindowTest,StockExecutionBoundaryTest,StockEngineerQualificationTest,StockEngineerSecurityBoundaryTest,FinanceGatewayBoundaryTest,MembershipRoleGatewayBoundaryTest,MembershipRoleServiceTest,MembershipRoleRequestBoundaryTest,MembershipRoleErrorsTest,MembershipRoleEligibilityTest,FinanceQuoteBoundaryTest,FinanceQuoteSourceAdapterTest,FinanceFreezeCoordinatorTest,FinanceQuoteReferencesTest,FeeApprovalContextTest,FinanceVouchersTest,FeeCompletionPullTest,FinanceLaborExecutionStoreTest,FinanceLaborExecutionHttpTest,ConfigureFinanceCustomerTest,MysqlBoundaryTest,PrivateRootTest \
+  -Dsurefire.failIfNoSpecifiedTests=false clean verify
+
+mvn --batch-mode --no-transfer-progress -f services/pom.xml \
+  -pl approval,stock,finance,notification,ai -am \
+  -Dtest=*Test,!*MySqlTest,!StockLedgerMysqlReadTest \
+  -Dsurefire.failIfNoSpecifiedTests=false clean verify
+
+# Frontend install, unit tests, and production builds
+npm ci --prefix apps/staff
+npm ci --prefix apps/customer
+npm test --prefix apps/staff
+npm run build --prefix apps/staff
+npm run build --prefix apps/customer
+```
+
+Frontend development servers:
+
+```sh
+npm run dev --prefix apps/customer
+npm run dev --prefix apps/staff
+```
+
+Login and business flows need a running backend and MySQL. Service notes are in [`services/README.md`](services/README.md). Optional Windows local operations helpers are in [`ops/local/WINDOWS-LOCAL.md`](ops/local/WINDOWS-LOCAL.md); those helpers read paths from environment variables and example templates, not from a fixed machine directory.
+
+Dedicated MySQL data-directory checks use `IAS_MYSQL_DATADIR`. Ticket private files use `IAS_TICKET_PRIVATE_ROOT`, defaulting to `runtime/private-files/ticket` when unset. Private credentials and chain configuration stay outside the repository; see `.env.example`.
+
+## License
+
+This project is released under the [MIT License](LICENSE).

@@ -18,7 +18,7 @@ public final class ConfigureStaffMain {
   String operationId=null;try{
    if(args.length!=1||!Set.of("--dry-run","--execute").contains(args[0]))throw new IllegalArgumentException();Path input=Path.of(System.getenv("IAS_STAFF_PLAN"));if(Files.size(input)>65536)throw new IllegalArgumentException();var plan=Chain.JSON.readValue(Files.readString(input),Plan.class);if(plan.operationId()!=null&&plan.operationId().matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"))operationId=plan.operationId();
    try(var c=DriverManager.getConnection("jdbc:mysql://127.0.0.1:3307/ias_identity_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true",System.getenv("IAS_MIGRATION_USER"),System.getenv("IAS_MIGRATION_PASSWORD"))){
-    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!r.getString(2).equals("ias_identity_test")||!r.getString(3).replace('\\','/').equalsIgnoreCase("C:/ias-local/Develop/IAS-MySQL84/data/"))throw new IllegalStateException();}
+    try(var s=c.createStatement();var r=s.executeQuery("SELECT @@port,DATABASE(),@@datadir")){r.next();if(r.getInt(1)!=3307||!r.getString(2).equals("ias_identity_test")||!com.ias.trust.MysqlBoundary.matchesDataDir(r.getString(3)))throw new IllegalStateException();}
     System.out.println(Chain.JSON.writeValueAsString(configure(c,plan,args[0].equals("--execute"))));
    }
   }catch(Exception e){var evidence=new LinkedHashMap<String,Object>();evidence.put("code","STAFF_CONFIGURATION_NOT_CONFIRMED");evidence.put("operationId",operationId);evidence.put("nextAction","READ_ONLY_CHECK_ORIGINAL_OPERATION_AND_CURRENT_VERSIONS");evidence.put("errors",failureEvidence(e));System.err.println(Chain.JSON.writeValueAsString(evidence));System.exit(1);}

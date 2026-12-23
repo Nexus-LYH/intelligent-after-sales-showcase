@@ -1,11 +1,12 @@
 ﻿param(
     [string]$PlanPath=(Join-Path $PSScriptRoot '..\bootstrap\local-accounts.json'),
-    [string]$SecretPath='C:\ias-local\Develop\IAS-MySQL84\secrets\identity-local-passwords.json',
+    [string]$SecretPath=$env:IAS_IDENTITY_SECRET_FILE,
     [switch]$GenerateSecrets
 )
 $ErrorActionPreference='Stop'
 $module=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $PlanPath=[IO.Path]::GetFullPath($PlanPath)
+if([string]::IsNullOrWhiteSpace($SecretPath)){throw 'IAS_IDENTITY_SECRET_FILE or -SecretPath is required'}
 $SecretPath=[IO.Path]::GetFullPath($SecretPath)
 function Assert-PrivateFileSystemAcl([string]$PathToCheck){
     $allowed=@([Security.Principal.WindowsIdentity]::GetCurrent().User.Value,'S-1-5-18')
@@ -35,8 +36,10 @@ if(!(Test-Path -LiteralPath $SecretPath)){
     Remove-Variable passwords,bytes
 }
 Assert-PrivateFileSystemAcl $SecretPath
-. (Join-Path $module '..\..\..\环境工具\Enter-IdentityEnv.ps1')
-$credentials=Get-Content -LiteralPath 'C:\ias-local\Develop\IAS-MySQL84\secrets\mysql-credentials.json' -Raw|ConvertFrom-Json
+$enterIdentityEnv = Join-Path $module '..\..\..\环境工具\Enter-IdentityEnv.ps1'
+if (Test-Path -LiteralPath $enterIdentityEnv) { . $enterIdentityEnv }
+if([string]::IsNullOrWhiteSpace($env:IAS_MYSQL_CREDENTIALS_CONFIG)){throw 'IAS_MYSQL_CREDENTIALS_CONFIG is required'}
+$credentials=Get-Content -LiteralPath $env:IAS_MYSQL_CREDENTIALS_CONFIG -Raw|ConvertFrom-Json
 if(!$credentials.PSObject.Properties['initializerUser']){throw 'Run explicit Grant-AccountPrivileges.ps1 first.'}
 $env:IAS_INITIALIZER_USER=$credentials.initializerUser
 $env:IAS_INITIALIZER_PASSWORD=$credentials.initializerPassword
